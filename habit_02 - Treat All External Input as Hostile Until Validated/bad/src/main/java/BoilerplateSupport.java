@@ -1,0 +1,119 @@
+/*
+ * BOILERPLATE SUPPORT CODE
+ *
+ * This file is not book content. It exists only so the extracted book snippets
+ * can live inside a small, executable project with enough surrounding types to
+ * compile demonstrations and tests.
+ */
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
+import org.springframework.security.core.Authentication;
+
+record UserId(String value) { }
+record InvoiceNumber(String value) { }
+record PaymentId(UUID value) { }
+record PaymentReleaseDecision(boolean approved) { }
+record FileId(UUID value) { }
+record TenantId(String value) { }
+record AuthenticatedUser(String username, TenantId tenantId) { }
+record CurrentUser(String username, TenantId tenantId) { }
+record InvoiceAccessGrant(Object invoiceId, AuthenticatedUser user) { }
+record Report(String body) { }
+record Money(BigDecimal amount) { }
+record FileShare(UUID fileId, String recipientUserId) { }
+
+class ProfileTextValidation {
+    static boolean isProblematicUnicode(int codePoint) { return Character.isISOControl(codePoint); }
+}
+
+class UserRepository {
+    <T> T loadProfile(long userId) { return null; }
+}
+
+class ProfileService {
+    UserId userIdFrom(Authentication authentication) { return new UserId(authentication == null ? "anonymous" : authentication.getName()); }
+}
+
+class ProfileRepository {
+    final Map<String, String> lastProfileFields = new HashMap<>();
+    UserId lastUserId;
+    Object lastImage;
+    Object lastPublicDisplayName;
+    Object lastBio;
+
+    void updateProfile(UserId userId, Map<String, String> fields) {
+        lastUserId = userId;
+        lastProfileFields.clear();
+        lastProfileFields.putAll(fields);
+    }
+
+    void updatePublicProfile(UserId userId, Object publicDisplayName, Object bio) {
+        lastUserId = userId;
+        lastPublicDisplayName = publicDisplayName;
+        lastBio = bio;
+    }
+
+    void updateProfileImage(UserId userId, Object image) {
+        lastUserId = userId;
+        lastImage = image;
+    }
+
+    void updateProfileImage(UUID userId, Object image) {
+        lastUserId = new UserId(userId.toString());
+        lastImage = image;
+    }
+}
+
+class ProfileImageStorage {
+    StoredProfileImage save(UserId userId, ImageType type, String extension, byte[] bytes) {
+        return new StoredProfileImage(userId.value() + "." + extension, type, bytes.length);
+    }
+
+    void save(Object image) { }
+}
+
+class ImageTypeDetector {
+    ImageType detect(byte[] bytes) {
+        if (bytes.length >= 8 && bytes[0] == (byte) 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G') {
+            return ImageType.PNG;
+        }
+        if (bytes.length >= 3 && bytes[0] == (byte) 0xff && bytes[1] == (byte) 0xd8 && bytes[2] == (byte) 0xff) {
+            return ImageType.JPEG;
+        }
+        throw new IllegalArgumentException("Unknown image type.");
+    }
+}
+
+class InvoiceRepository { }
+class PaymentRepository { }
+class PaymentAuthorizationService { boolean canRelease(Authentication a, Object p) { return true; } }
+class PaymentLedger { void record(Object event) { } }
+class PaymentGateway { void release(Object payment) { } }
+class FileRepository {
+    Optional<Resource> load(Object id) { return Optional.of(new ByteArrayResource("file".getBytes())); }
+    Optional<Resource> loadSnapshot(Object id, Object version) { return Optional.of(new ByteArrayResource("file".getBytes())); }
+}
+class FileAuthorizationService { boolean canDownload(Authentication authentication, Object file) { return true; } }
+class InvoiceAccessPolicy { boolean canDownload(Object authentication, Object invoiceId) { return true; } }
+class InvoiceArchiveProperties { Path root() { return Path.of("/tmp/invoices"); } }
+class InvoiceStorageRoot { Path path() { return Path.of("/tmp/invoices"); } }
+class Clock { Instant instant() { return Instant.now(); } }
+class UploadRateLimiter { void checkAllowed(Object context) { } }
+class AntivirusScanner { void assertClean(byte[] bytes) { } }
+class ImageMetadataStripper { byte[] strip(byte[] bytes) { return bytes; } }
+class ProfileImageDimensions { static ProfileImageDimensions from(byte[] bytes) { return new ProfileImageDimensions(); } }
+class InvoiceImportService { void importRows(Object request) { } }
+class UserDetailsParser { <T> T parse(String raw) throws IOException { return null; } }
+class ObjectMapper { <T> T readValue(String raw, Class<T> type) throws IOException { throw new IOException("stub"); } }
+class ChatSummaryService { String summarize(String text) { return text; } }
+class HtmlSanitizer { String sanitize(String raw) { return raw.replace("<script>", "").replace("</script>", ""); } }
+class TemplateRenderer { String render(Object value) { return String.valueOf(value); } }

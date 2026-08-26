@@ -1,0 +1,21 @@
+/.m2/
+/_build/
+
+# Maven/build output
+target/
+**/target/
+
+# Backup and temporary folders
+bak/
+backup/
+backups/
+tmp/
+temp/
+*.bak
+*.tmp
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
